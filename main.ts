@@ -1,12 +1,13 @@
 // The Cover Letter — the out-of-office reply whose cover has ambitions.
 //
-// Why this angle works: the line is built like a real out-of-office reply —
+// Why this angle works: the line opens like a real out-of-office reply —
 // away until Monday, someone covering — and then the cover itself turns out
 // to have a career plan. The auto-reply is not a tool here, it is a
 // stand-in employee, and its first act on the job is to ask HR for a raise.
 // That final noun flips the whole message: the thing meant to say "I am
 // gone" is now negotiating its own pay, which means the sender's holiday
 // has already been upstaged by their own out-of-office reply.
+// (Entry line and title are frozen: this revision only restructures code.)
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -64,13 +65,12 @@ function validateLine(line: string): void {
 }
 
 // --- write + verify -----------------------------------------------------
+// One step: create the output dir, write the line, then read it back and
+// confirm the bytes on disk are exactly the validated line.
 
-function writeLine(target: OutputTarget, line: string): void {
+function writeAndVerify(target: OutputTarget, line: string): void {
   mkdirSync(dirname(target.file), { recursive: true });
   writeFileSync(target.file, line, "utf8");
-}
-
-function verifyWritten(target: OutputTarget, line: string): void {
   const onDisk = readFileSync(target.file, "utf8");
   if (onDisk !== line) {
     reject("entry.txt on disk does not match the line");
@@ -80,8 +80,7 @@ function verifyWritten(target: OutputTarget, line: string): void {
 function main(): void {
   const target = resolveTarget();
   validateLine(ENTRY_LINE);
-  writeLine(target, ENTRY_LINE);
-  verifyWritten(target, ENTRY_LINE);
+  writeAndVerify(target, ENTRY_LINE);
   console.log(`wrote ${ENTRY_LINE.length}-char line to ${target.file}`);
 }
 
